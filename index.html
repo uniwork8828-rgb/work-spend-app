@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>Work &amp; Spend</title>
+
+  <!-- PWA -->
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#0b0c10">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Work & Spend">
+
+  <style>
+    :root{
+      --bg:#0b0c10;
+      --panel:#12141a;
+      --muted:#c7c9d1;
+      --text:#f7f8fb;
+      --accent:#2dd4bf;
+      --accent-2:#60a5fa;
+      --danger:#ef4444;
+      --ok:#22c55e;
+      --warn:#f59e0b;
+      --border:#1f2430;
+      --chip:#1a1f2b;
+      --shadow: 0 8px 20px rgba(0,0,0,.35);
+      --radius:14px;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      background:linear-gradient(180deg,#0b0c10 0%, #0e1017 100%);
+      color:var(--text);
+      font:16px/1.4 -apple-system,BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, "Apple Color Emoji";
+      -webkit-font-smoothing:antialiased;
+      padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+    }
+    header{
+      position:sticky; top:0; z-index:10;
+      background:rgba(11,12,16,.8); backdrop-filter: blur(10px);
+      border-bottom:1px solid var(--border);
+    }
+    .wrap{max-width:1100px;margin:0 auto;padding:16px}
+    h1{font-size:22px;margin:8px 0 4px 0}
+    .sub{color:var(--muted);font-size:13px}
+    nav{display:flex; gap:8px; flex-wrap:wrap; margin-top:10px}
+    nav button{
+      appearance:none;border:1px solid var(--border);background:var(--chip);color:var(--text);
+      padding:10px 14px;border-radius:12px; font-weight:600; letter-spacing:.1px;
+    }
+    nav button.active{border-color:var(--accent); box-shadow:inset 0 0 0 1px var(--accent)}
+    main{padding:20px 16px 60px}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+    .card{background:var(--panel); border:1px solid var(--border); border-radius:var(--radius); padding:16px; box-shadow:var(--shadow)}
+    .row{display:flex; gap:10px; align-items:center; flex-wrap:wrap}
+    .row > *{flex:1}
+    label{font-size:12px;color:var(--muted);display:block;margin-bottom:6px}
+    input, select, textarea{
+      width:100%; padding:12px 12px; border-radius:12px; border:1px solid var(--border); background:#0f1320; color:var(--text);
+      outline:none;
+    }
+    input[type="date"], input[type="month"], input[type="number"]{font-variant-numeric:tabular-nums}
+    textarea{min-height:84px; resize:vertical}
+    .btn{appearance:none; border:none; padding:12px 14px; border-radius:12px; font-weight:700; cursor:pointer}
+    .btn.primary{background:var(--accent); color:#0b0c10}
+    .btn.ghost{background:transparent; border:1px dashed var(--border); color:var(--muted)}
+    .btn.danger{background:var(--danger); color:#fff}
+    .btn.warn{background:var(--warn); color:#0b0c10}
+    table{width:100%; border-collapse:collapse; font-size:14px}
+    th,td{border-bottom:1px solid var(--border); padding:10px 8px; vertical-align:top}
+    th{color:var(--muted); text-align:left; font-weight:600}
+    td.actions{white-space:nowrap}
+    .pill{display:inline-flex; align-items:center; padding:4px 10px; border-radius:999px; background:var(--chip); border:1px solid var(--border); font-size:12px; gap:6px}
+    .pill.ok{border-color:var(--ok);}
+    .pill.warn{border-color:var(--warn);}
+    .pill.neg{border-color:var(--danger);}
+    .num{font-variant-numeric:tabular-nums}
+    .muted{color:var(--muted)}
+    .chipbar{display:flex; gap:8px; flex-wrap:wrap}
+    .right{margin-left:auto}
+    .small{font-size:12px}
+    .hint{font-size:12px;color:var(--muted);margin-top:6px}
+    .section-title{margin:0 0 10px 2px; font-size:14px; color:var(--muted);text-transform:uppercase;letter-spacing:.12em}
+    .hide{display:none}
+    .totals{display:flex; gap:12px; flex-wrap:wrap}
+    .totals .card{flex:1;min-width:220px}
+    .kpi{font-size:26px;font-weight:800}
+    footer{position:sticky; bottom:0; background:rgba(11,12,16,.85); backdrop-filter: blur(10px); border-top:1px solid var(--border)}
+    .footwrap{max-width:1100px;margin:0 auto; padding:8px 16px; display:flex; gap:10px; align-items:center; justify-content:space-between}
+    a{color:#60a5fa; text-decoration:none}
+    .badge{font-size:11px; padding:2px 8px; border-radius:10px; background:var(--chip); border:1px solid var(--border); color:var(--muted)}
+    .upload{border:2px dashed var(--border); padding:16px; border-radius:12px; text-align:center}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <div class="row">
+        <div>
+          <h1>Work &amp; Spend</h1>
+          <div class="sub">Track hourly income across sites and bank-only expenses by category. Data stays on your device.</div>
+        </div>
+        <div class="right">
+          <label class="small">Month</label>
+          <input type="month" id="monthPicker">
+        </div>
+      </div>
+      <nav id="tabs">
+        <button data-tab="dashboard" class="active">Dashboard</button>
+        <button data-tab="income">Income</button>
+        <button data-tab="expenses">Expenses</button>
+        <button data-tab="rules">Auto-Category Rules</button>
+        <button data-tab="backup">Export / Import</button>
+        <button data-tab="settings">Settings</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section id="dashboard" class="tab">
+      <div class="totals">
+        <div class="card">
+          <div class="section-title">Income (This Month)</div>
+          <div class="kpi num" id="kpiIncome">$0.00</div>
+          <div class="hint" id="incomeHoursHint"></div>
+        </div>
+        <div class="card">
+          <div class="section-title">Expenses (This Month)</div>
+          <div class="kpi num" id="kpiExpenses">$0.00</div>
+          <div class="hint" id="topCatsHint"></div>
+        </div>
+        <div class="card">
+          <div class="section-title">Net (Income − Expenses)</div>
+          <div class="kpi num" id="kpiNet">$0.00</div>
+          <div class="chipbar" id="netChips"></div>
+          <div class="hint">Goal: keep positive net each month.</div>
+        </div>
+      </div>
+
+      <div class="grid" style="margin-top:12px">
+        <div class="card">
+          <div class="section-title">Category Breakdown</div>
+          <table id="catTable">
+            <thead><tr><th>Category</th><th class="num">Amount</th><th class="num">%</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <div class="card">
+          <div class="section-title">Recent Items</div>
+          <table id="recentTable">
+            <thead><tr><th>When</th><th>What</th><th>Type</th><th class="num">Amount</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="income" class="tab hide">
+      <div class="grid">
+        <div class="card">
+          <div class="section-title">Add Income</div>
+          <div class="row">
+            <div><label>Date</label><input type="date" id="incDate"></div>
+            <div><label>Site / Job</label><input type="text" id="incSite" placeholder="e.g., Stadium, Apartment, Cafe"></div>
+          </div>
+          <div class="row">
+            <div><label>Hours</label><input type="number" id="incHours" step="0.01" min="0"></div>
+            <div><label>Hourly Rate (AUD)</label><input type="number" id="incRate" step="0.01" min="0" placeholder="e.g., 23.50"></div>
+            <div><label>Computed Pay</label><input type="text" id="incPayPreview" readonly></div>
+          </div>
+          <div><label>Notes (optional)</label><textarea id="incNotes" placeholder="Shift notes"></textarea></div>
+          <div class="row" style="margin-top:10px">
+            <button class="btn primary" id="addIncomeBtn">Add Income</button>
+            <div class="right pill ok" style="border:1px solid #22c55e;background:#1a1f2b">Tip: Use separate entries when your rate changes.</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="section-title">Income This Month</div>
+          <table id="incomeTable">
+            <thead><tr><th>Date</th><th>Site</th><th class="num">Hours</th><th class="num">Rate</th><th class="num">Pay</th><th>Notes</th><th class="actions">Actions</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="expenses" class="tab hide">
+      <div class="grid">
+        <div class="card">
+          <div class="section-title">Add Expense</div>
+          <div class="row">
+            <div><label>Date</label><input type="date" id="expDate"></div>
+            <div><label>Merchant / Description</label><input type="text" id="expDesc" placeholder="e.g., Coles, Fuel, Bus fare"></div>
+          </div>
+          <div class="row">
+            <div><label>Category</label><select id="expCat"></select></div>
+            <div><label>Amount (AUD)</label><input type="number" id="expAmount" step="0.01" min="0"></div>
+          </div>
+          <div><label>Notes (optional)</label><textarea id="expNotes"></textarea></div>
+          <div class="row" style="margin-top:10px">
+            <button class="btn primary" id="addExpenseBtn">Add Expense</button>
+            <div class="right pill" style="border:1px solid #1f2430;background:#1a1f2b">Tip: Rules can auto-set categories.</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="section-title">Expenses This Month</div>
+          <table id="expenseTable">
+            <thead><tr><th>Date</th><th>Merchant</th><th>Category</th><th class="num">Amount</th><th>Notes</th><th class="actions">Actions</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+
+        <div class="card">
+          <div class="section-title">CSV Import (optional)</div>
+          <div class="upload">
+            <p class="muted">Upload a simple CSV with columns: <strong>Date, Description, Amount</strong>. Negative = expense, Positive = income.</p>
+            <input type="file" id="csvFile" accept=".csv">
+            <div class="hint">We'll try to match categories using your rules. You can edit after import.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="rules" class="tab hide">
+      <div class="grid">
+        <div class="card">
+          <div class="section-title">Add Auto-Category Rule</div>
+          <div class="row">
+            <div><label>Keyword (in merchant/description)</label><input type="text" id="ruleKeyword" placeholder="e.g., coles, woolworths, uber"></div>
+            <div><label>Category</label><select id="ruleCategory"></select></div>
+          </div>
+          <div class="row" style="margin-top:10px">
+            <button class="btn primary" id="addRuleBtn">Add Rule</button>
+            <div class="right pill" style="border:1px solid #1f2430;background:#1a1f2b">Rules run when adding/importing expenses.</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="section-title">Current Rules</div>
+          <table id="rulesTable">
+            <thead><tr><th>Keyword</th><th>Category</th><th class="actions">Actions</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="backup" class="tab hide">
+      <div class="grid">
+        <div class="card">
+          <div class="section-title">Backup &amp; Restore</div>
+          <div class="row">
+            <button class="btn primary" id="exportBtn">Export JSON</button>
+            <input type="file" id="importJson" accept=".json">
+            <button class="btn warn right" id="demoBtn">Load Demo Data</button>
+            <button class="btn danger" id="wipeBtn">Wipe All Data</button>
+          </div>
+          <div class="hint">Export creates a .json file you can save to iCloud/OneDrive. Import restores it.</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="settings" class="tab hide">
+      <div class="grid">
+        <div class="card">
+          <div class="section-title">Categories</div>
+          <div class="chipbar" id="catChips"></div>
+          <div class="row" style="margin-top:10px">
+            <input type="text" id="newCat" placeholder="Add new category">
+            <button class="btn ghost" id="addCatBtn">Add Category</button>
+          </div>
+          <div class="hint">Default: Groceries, Eat out, Shopping, Entertainment, Home, Vehicle, Transport, Other</div>
+        </div>
+        <div class="card">
+          <div class="section-title">Currency</div>
+          <div class="row">
+            <input type="text" id="currencySymbol" value="$">
+            <div class="pill" style="border:1px solid #1f2430;background:#1a1f2b">Tip: Use "$" for AUD. Simple formatting only.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="footwrap">
+      <div class="small muted">Data is stored locally in your browser (localStorage). No cloud, no sign-in.</div>
+      <div class="small"><span class="badge">v1.1 PWA</span></div>
+    </div>
+  </footer>
+
+<script>
+// Service worker registration
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./service-worker.js').catch(()=>{});
+  });
+}
+</script>
+
+<script>
+(function(){
+  const $ = sel => document.querySelector(sel);
+  const $$ = sel => Array.from(document.querySelectorAll(sel));
+  const fmt = (n, sym) => (sym||'$') + (Number(n||0).toFixed(2));
+  const todayISO = () => new Date().toISOString().slice(0,10);
+  const monthKey = (d) => (d||todayISO()).slice(0,7);
+
+  const DB_KEY = 'ws_data_v1';
+  const defaultCats = ["Groceries","Eat out","Shopping","Entertainment","Home","Vehicle","Transport","Other"];
+  let state = load() || {
+    settings: { currencySymbol:"$", categories: defaultCats.slice() },
+    rules: [], income: [], expenses: []
+  };
+  function save(){ localStorage.setItem(DB_KEY, JSON.stringify(state)); }
+  function load(){ try{ return JSON.parse(localStorage.getItem(DB_KEY)); }catch(e){ return null; } }
+  function uid(){ return Math.random().toString(36).slice(2,10); }
+
+  // Tabs
+  const tabs = $("#tabs");
+  tabs.addEventListener('click', (e)=>{
+    if(e.target.tagName!=='BUTTON') return;
+    $$('#tabs button').forEach(b=>b.classList.remove('active'));
+    e.target.classList.add('active');
+    const name = e.target.dataset.tab;
+    $$('.tab').forEach(t => t.classList.add('hide'));
+    $('#'+name).classList.remove('hide');
+  });
+
+  // Month Picker
+  const monthPicker = $("#monthPicker");
+  monthPicker.value = monthKey(todayISO());
+  monthPicker.addEventListener('change', refreshAll);
+
+  // Settings
+  const currencyInput = $("#currencySymbol");
+  currencyInput.value = state.settings.currencySymbol;
+  currencyInput.addEventListener('input', ()=>{
+    state.settings.currencySymbol = currencyInput.value || '$';
+    save(); refreshAll();
+  });
+
+  const catSelects = ["#expCat","#ruleCategory"];
+  function refreshCategorySelects(){
+    for(const sel of catSelects){
+      const el = document.querySelector(sel);
+      el.innerHTML='';
+      state.settings.categories.forEach(c=>{
+        const opt = document.createElement('option');
+        opt.value = c; opt.textContent=c;
+        el.appendChild(opt);
+      });
+    }
+  }
+  function renderCatChips(){
+    const wrap = $("#catChips"); wrap.innerHTML='';
+    state.settings.categories.forEach((c,i)=>{
+      const chip = document.createElement('span');
+      chip.className='pill';
+      chip.textContent = c+' ';
+      const del = document.createElement('button');
+      del.textContent='×'; del.className='btn'; del.style.padding='0 6px'; del.style.background='transparent'; del.style.color='var(--muted)';
+      del.onclick = ()=>{ if(state.settings.categories.length<=1) return;
+        state.settings.categories.splice(i,1); save(); refreshAll();
+      };
+      chip.appendChild(del); wrap.appendChild(chip);
+    });
+  }
+  $("#addCatBtn").addEventListener('click', ()=>{
+    const v = ($("#newCat").value||'').trim();
+    if(!v) return;
+    if(!state.settings.categories.includes(v)) state.settings.categories.push(v);
+    $("#newCat").value=''; save(); refreshAll();
+  });
+
+  // Income
+  const incDate = $("#incDate"); incDate.value = todayISO();
+  const incSite = $("#incSite");
+  const incHours = $("#incHours");
+  const incRate = $("#incRate");
+  const incPayPreview = $("#incPayPreview");
+  const incNotes = $("#incNotes");
+
+  function updatePayPreview(){
+    const pay = (parseFloat(incHours.value||0) * parseFloat(incRate.value||0))||0;
+    incPayPreview.value = fmt(pay, state.settings.currencySymbol);
+  }
+  incHours.addEventListener('input', updatePayPreview);
+  incRate.addEventListener('input', updatePayPreview);
+
+  document.getElementById("addIncomeBtn").addEventListener('click', ()=>{
+    const item = {
+      id: uid(),
+      date: incDate.value || todayISO(),
+      site: (incSite.value||'').trim() || 'Site',
+      hours: parseFloat(incHours.value||0),
+      rate: parseFloat(incRate.value||0),
+      notes: (incNotes.value||'').trim()
+    };
+    if(!item.hours || !item.rate){ alert('Enter hours and rate'); return; }
+    state.income.push(item); save();
+    incSite.value=''; incHours.value=''; incRate.value=''; incNotes.value=''; updatePayPreview();
+    refreshAll(); jumpToMonth(item.date);
+  });
+
+  function renderIncomeTable(){
+    const tbody = $("#incomeTable tbody"); tbody.innerHTML='';
+    const m = monthPicker.value;
+    state.income.filter(i => i.date.startsWith(m))
+      .sort((a,b)=> a.date<b.date?1:-1)
+      .forEach(i=>{
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${i.date}</td>
+          <td>${escapeHtml(i.site)}</td>
+          <td class="num">${i.hours.toFixed(2)}</td>
+          <td class="num">${fmt(i.rate, state.settings.currencySymbol)}</td>
+          <td class="num">${fmt(i.hours*i.rate, state.settings.currencySymbol)}</td>
+          <td>${escapeHtml(i.notes||'')}</td>
+          <td class="actions">
+            <button class="btn ghost small" data-act="edit" data-id="${i.id}">Edit</button>
+            <button class="btn danger small" data-act="del" data-id="${i.id}">Delete</button>
+          </td>`;
+        tbody.appendChild(tr);
+      });
+    tbody.addEventListener('click', onIncomeAction);
+  }
+  function onIncomeAction(e){
+    const btn = e.target.closest('button'); if(!btn) return;
+    const id = btn.dataset.id;
+    const idx = state.income.findIndex(x=>x.id===id); if(idx<0) return;
+    if(btn.dataset.act==='del'){
+      if(confirm('Delete this income?')){ state.income.splice(idx,1); save(); refreshAll(); }
+    }else if(btn.dataset.act==='edit'){
+      const i = state.income[idx];
+      const site = prompt('Site', i.site); if(site===null) return;
+      const hours = parseFloat(prompt('Hours', i.hours)); if(isNaN(hours)) return;
+      const rate = parseFloat(prompt('Rate', i.rate)); if(isNaN(rate)) return;
+      const date = prompt('Date (YYYY-MM-DD)', i.date); if(date===null) return;
+      const notes = prompt('Notes', i.notes||''); if(notes===null) return;
+      Object.assign(i, {site, hours, rate, date, notes}); save(); refreshAll(); jumpToMonth(date);
+    }
+  }
+
+  // Expenses
+  const expDate = $("#expDate"); expDate.value = todayISO();
+  const expDesc = $("#expDesc");
+  const expCat = $("#expCat");
+  const expAmount = $("#expAmount");
+  const expNotes = $("#expNotes");
+
+  document.getElementById("addExpenseBtn").addEventListener('click', ()=>{
+    let cat = expCat.value || 'Other';
+    const descLower = (expDesc.value||'').toLowerCase();
+    for(const r of state.rules){
+      if(descLower.includes(r.keyword.toLowerCase())){ cat = r.category; break; }
+    }
+    const item = {
+      id: uid(),
+      date: expDate.value || todayISO(),
+      desc: (expDesc.value||'').trim() || 'Expense',
+      category: cat,
+      amount: Math.abs(parseFloat(expAmount.value||0)),
+      notes: (expNotes.value||'').trim()
+    };
+    if(!item.amount){ alert('Enter an amount'); return; }
+    state.expenses.push(item); save();
+    expDesc.value=''; expAmount.value=''; expNotes.value='';
+    refreshAll(); jumpToMonth(item.date);
+  });
+
+  function renderExpenseTable(){
+    const tbody = $("#expenseTable tbody"); tbody.innerHTML='';
+    const m = monthPicker.value;
+    state.expenses.filter(x=>x.date.startsWith(m))
+      .sort((a,b)=> a.date<b.date?1:-1)
+      .forEach(x=>{
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${x.date}</td>
+          <td>${escapeHtml(x.desc)}</td>
+          <td>${escapeHtml(x.category)}</td>
+          <td class="num">${fmt(x.amount, state.settings.currencySymbol)}</td>
+          <td>${escapeHtml(x.notes||'')}</td>
+          <td class="actions">
+            <button class="btn ghost small" data-act="edit" data-id="${x.id}">Edit</button>
+            <button class="btn danger small" data-act="del" data-id="${x.id}">Delete</button>
+          </td>`;
+        tbody.appendChild(tr);
+      });
+    tbody.addEventListener('click', onExpenseAction);
+  }
+  function onExpenseAction(e){
+    const btn = e.target.closest('button'); if(!btn) return;
+    const id = btn.dataset.id;
+    const idx = state.expenses.findIndex(x=>x.id===id); if(idx<0) return;
+    if(btn.dataset.act==='del'){
+      if(confirm('Delete this expense?')){ state.expenses.splice(idx,1); save(); refreshAll(); }
+    }else if(btn.dataset.act==='edit'){
+      const x = state.expenses[idx];
+      const desc = prompt('Merchant / Description', x.desc); if(desc===null) return;
+      const category = prompt('Category', x.category); if(category===null) return;
+      const amount = parseFloat(prompt('Amount', x.amount)); if(isNaN(amount)) return;
+      const date = prompt('Date (YYYY-MM-DD)', x.date); if(date===null) return;
+      const notes = prompt('Notes', x.notes||''); if(notes===null) return;
+      Object.assign(x, {desc, category, amount:Math.abs(amount), date, notes}); save(); refreshAll(); jumpToMonth(date);
+    }
+  }
+
+  // Rules
+  const ruleKeyword = $("#ruleKeyword");
+  const ruleCategory = $("#ruleCategory");
+  document.getElementById("addRuleBtn").addEventListener('click', ()=>{
+    const kw = (ruleKeyword.value||'').trim();
+    const cat = ruleCategory.value || 'Other';
+    if(!kw) return;
+    state.rules.push({id:uid(), keyword:kw, category:cat}); save();
+    ruleKeyword.value=''; renderRules();
+  });
+  function renderRules(){
+    const tbody = $("#rulesTable tbody"); tbody.innerHTML='';
+    state.rules.forEach(r=>{
+      const tr = document.createElement('tr');
+      tr.innerHTML = `<td>${escapeHtml(r.keyword)}</td><td>${escapeHtml(r.category)}</td>
+        <td class="actions"><button class="btn danger small" data-id="${r.id}">Delete</button></td>`;
+      tbody.appendChild(tr);
+    });
+    tbody.onclick = (e)=>{
+      const b = e.target.closest('button'); if(!b) return;
+      const id = b.dataset.id;
+      const idx = state.rules.findIndex(x=>x.id===id);
+      if(idx>=0){ state.rules.splice(idx,1); save(); renderRules(); }
+    };
+  }
+
+  // Backup
+  document.getElementById("exportBtn").addEventListener('click', ()=>{
+    const blob = new Blob([JSON.stringify(state,null,2)], {type:'application/json'});
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `work_spend_backup_${new Date().toISOString().slice(0,10)}.json`;
+    a.click();
+    URL.revokeObjectURL(a.href);
+  });
+  document.getElementById("importJson").addEventListener('change', async (e)=>{
+    const file = e.target.files[0]; if(!file) return;
+    const text = await file.text();
+    try{
+      const data = JSON.parse(text);
+      if(!data.income || !data.expenses) throw new Error('Invalid backup');
+      localStorage.setItem(DB_KEY, JSON.stringify(data));
+      state = data; save(); refreshAll();
+      alert('Imported successfully');
+    }catch(err){ alert('Import failed: '+err.message); }
+  });
+  document.getElementById("wipeBtn").addEventListener('click', ()=>{
+    if(confirm('Wipe ALL data? This cannot be undone.')){
+      localStorage.removeItem(DB_KEY);
+      state = {settings:{currencySymbol:"$", categories:["Groceries","Eat out","Shopping","Entertainment","Home","Vehicle","Transport","Other"]}, rules:[], income:[], expenses:[]};
+      save(); refreshAll();
+    }
+  });
+  document.getElementById("demoBtn").addEventListener('click', ()=>{
+    function uid(){ return Math.random().toString(36).slice(2,10); }
+    function isoOffset(days){ const d = new Date(); d.setDate(d.getDate()+days); return d.toISOString().slice(0,10); }
+    state.income = [
+      {id:uid(), date: isoOffset(-5), site:"Stadium Clean", hours:5.5, rate:23.5, notes:"Evening"},
+      {id:uid(), date: isoOffset(-3), site:"Apartment Shift", hours:4, rate:25, notes:"Night"},
+      {id:uid(), date: isoOffset(-1), site:"Cafe Close", hours:3.25, rate:23.5, notes:"Casual"}
+    ];
+    state.expenses = [
+      {id:uid(), date: isoOffset(-6), desc:"Coles Mawson Lakes", category:"Groceries", amount:52.80, notes:""},
+      {id:uid(), date: isoOffset(-4), desc:"Shell Fuel", category:"Vehicle", amount:38.20, notes:""},
+      {id:uid(), date: isoOffset(-2), desc:"Hungry Jack's", category:"Eat out", amount:14.90, notes:""},
+      {id:uid(), date: isoOffset(-1), desc:"Netflix", category:"Entertainment", amount:16.99, notes:""}
+    ];
+    state.rules = [{id:uid(), keyword:"coles", category:"Groceries"}, {id:uid(), keyword:"uber", category:"Transport"}];
+    save(); refreshAll();
+  });
+
+  // CSV Import
+  document.getElementById("csvFile").addEventListener('change', async (e)=>{
+    const file = e.target.files[0]; if(!file) return;
+    const text = await file.text();
+    const rows = parseCSV(text);
+    let imported = 0;
+    for(const r of rows){
+      const date = (r.Date||r.date||'').trim();
+      const desc = (r.Description||r.Merchant||r.Payee||'').trim();
+      let amount = parseFloat((r.Amount||r.amount||'').replace(/[^0-9\.\-]/g,''));
+      if(!date || !desc || isNaN(amount)) continue;
+      if(amount < 0){
+        let cat = 'Other';
+        const descLower = desc.toLowerCase();
+        for(const rule of state.rules){ if(descLower.includes(rule.keyword.toLowerCase())) { cat = rule.category; break; } }
+        state.expenses.push({id:uid(), date, desc, category:cat, amount:Math.abs(amount), notes:''});
+      }else{
+        state.income.push({id:uid(), date, site: desc || 'Bank Income', hours: 0, rate: amount, notes:'Imported (amount as rate/pay)'});
+      }
+      imported++;
+    }
+    save(); refreshAll();
+    alert(`Imported ${imported} rows`);
+  });
+
+  function parseCSV(text){
+    const lines = text.split(/\r?\n/).filter(Boolean);
+    if(!lines.length) return [];
+    const head = splitCSVLine(lines[0]);
+    return lines.slice(1).map(line => {
+      const cells = splitCSVLine(line);
+      const row = {};
+      head.forEach((h,i)=> row[h.trim()] = (cells[i]||'').trim());
+      return row;
+    });
+  }
+  function splitCSVLine(line){
+    const out=[]; let cur=''; let q=false;
+    for(let i=0;i<line.length;i++){
+      const c=line[i];
+      if(c==='\"'){ q=!q; continue; }
+      if(c===',' && !q){ out.push(cur); cur=''; } else { cur+=c; }
+    }
+    out.push(cur);
+    return out;
+  }
+
+  function renderDashboard(){
+    const m = monthPicker.value;
+    const sym = state.settings.currencySymbol;
+    const inc = state.income.filter(i=>i.date.startsWith(m));
+    const exp = state.expenses.filter(x=>x.date.startsWith(m));
+    const incomeSum = inc.reduce((s,i)=> s + i.hours*i.rate, 0);
+    const incomeHours = inc.reduce((s,i)=> s + i.hours, 0);
+    const expenseSum = exp.reduce((s,x)=> s + x.amount, 0);
+    document.getElementById("kpiIncome").textContent = fmt(incomeSum, sym);
+    document.getElementById("incomeHoursHint").textContent = `${incomeHours.toFixed(2)} hours across ${inc.length} shift${inc.length!==1?'s':''}`;
+    document.getElementById("kpiExpenses").textContent = fmt(expenseSum, sym);
+    const net = incomeSum - expenseSum;
+    document.getElementById("kpiNet").textContent = fmt(net, sym);
+    const chips = document.getElementById("netChips"); chips.innerHTML='';
+    const chip = document.createElement('div'); chip.className='pill ' + (net>=0?'ok':'neg');
+    chip.textContent = net>=0 ? 'On track 👍' : 'Spending over income ⚠️';
+    chips.appendChild(chip);
+
+    const byCat = {};
+    for(const x of exp){ byCat[x.category] = (byCat[x.category]||0) + x.amount; }
+    const tbody = document.querySelector("#catTable tbody"); tbody.innerHTML='';
+    const entries = Object.entries(byCat).sort((a,b)=> b[1]-a[1]);
+    const totalExp = expenseSum || 1;
+    entries.forEach(([cat,amt])=>{
+      const tr = document.createElement('tr');
+      tr.innerHTML = `<td>${escapeHtml(cat)}</td>
+        <td class="num">${fmt(amt, sym)}</td>
+        <td class="num">${((amt/totalExp)*100).toFixed(0)}%</td>`;
+      tbody.appendChild(tr);
+    });
+    document.getElementById("topCatsHint").textContent = entries[0] ? `Top: ${entries[0][0]} (${fmt(entries[0][1], sym)})` : '—';
+
+    const rec = [
+      ...inc.map(i=>({date:i.date, what:i.site, type:'Income', amt:i.hours*i.rate})),
+      ...exp.map(x=>({date:x.date, what:x.desc, type:x.category, amt:-x.amount}))
+    ].sort((a,b)=> a.date<b.date?1:-1).slice(0,8);
+    const rt = document.querySelector("#recentTable tbody"); rt.innerHTML='';
+    rec.forEach(r=>{
+      const tr = document.createElement('tr');
+      tr.innerHTML = `<td>${r.date}</td><td>${escapeHtml(r.what)}</td>
+        <td><span class="pill ${r.amt<0?'neg':'ok'}">${escapeHtml(r.type)}</span></td>
+        <td class="num">${fmt(r.amt, sym)}</td>`;
+      rt.appendChild(tr);
+    });
+  }
+
+  function jumpToMonth(iso){ const m = iso.slice(0,7); if(monthPicker.value!==m){ monthPicker.value = m; } }
+
+  function refreshAll(){
+    refreshCategorySelects();
+    renderCatChips();
+    renderIncomeTable();
+    renderExpenseTable();
+    renderRules();
+    renderDashboard();
+  }
+  function escapeHtml(str){ return (str||'').replace(/[&<>"']/g, s => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[s])); }
+
+  // Init
+  refreshAll();
+})();
+</script>
+</body>
+</html>
